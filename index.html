@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Física - Lección 10: Diagrama de Cuerpo Libre</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --naranja-principal: #db6015;
+            --amarillo-dorado: #f7be00;
+            --azul-oscuro: #244b5a;
+            --rojo-ladrillo: #993921;
+            --azul-claro: #f0f8ff;
+            --blanco: #ffffff;
+        }
+
+        body {
+            font-family: 'Outfit', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--azul-claro) 0%, var(--blanco) 100%);
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        .slide-container {
+            width: 100%;
+            height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slide {
+            display: none;
+            width: 100%;
+            height: 100%;
+            padding: 40px 100px;
+            position: absolute;
+            top: 0;
+            left: 0;
+            animation: fadeIn 0.5s ease-in-out;
+            overflow-y: auto;
+        }
+
+        .slide.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .nav-arrow {
+            position: fixed;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, var(--naranja-principal), var(--amarillo-dorado));
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            color: white;
+            box-shadow: 0 6px 20px rgba(219, 96, 21, 0.4);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .nav-arrow:hover {
+            transform: translateY(-50%) scale(1.15);
+            box-shadow: 0 8px 30px rgba(219, 96, 21, 0.6);
+        }
+
+        .nav-arrow.left {
+            left: 20px;
+        }
+
+        .nav-arrow.right {
+            right: 20px;
+        }
+
+        .nav-arrow:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            transform: translateY(-50%) scale(1);
+        }
+
+        .progress-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            height: 6px;
+            background: linear-gradient(90deg, var(--naranja-principal), var(--amarillo-dorado));
+            transition: width 0.5s ease;
+            z-index: 1000;
+        }
+
+        .slide-counter {
+            position: fixed;
+            bottom: 20px;
+            right: 30px;
+            background: var(--azul-oscuro);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 14px;
+            z-index: 1000;
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: var(--azul-oscuro);
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--naranja-principal);
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--azul-oscuro);
+            margin-bottom: 15px;
+        }
+
+        p {
+            font-size: 1.2rem;
+            color: #333;
+            line-height: 1.7;
+            text-align: center;
+            max-width: 800px;
+        }
+
+        .card {
+            background: var(--blanco);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(36, 75, 90, 0.1);
+            margin: 15px;
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            width: 100%;
+            max-width: 1000px;
+        }
+
+        .icon-large {
+            font-size: 80px;
+            margin-bottom: 20px;
+        }
+
+        .icon-medium {
+            font-size: 50px;
+            margin-bottom: 15px;
+        }
+
+        .objective-list {
+            list-style: none;
+            text-align: left;
+            max-width: 700px;
+        }
+
+        .objective-list li {
+            font-size: 1.2rem;
+            padding: 15px 20px;
+            margin: 12px 0;
+            background: linear-gradient(135deg, rgba(219, 96, 21, 0.1), rgba(247, 190, 0, 0.1));
+            border-left: 5px solid var(--naranja-principal);
+            border-radius: 0 15px 15px 0;
+            color: var(--azul-oscuro);
+        }
+
+        .keyword-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            max-width: 950px;
+        }
+
+        .keyword-card {
+            background: linear-gradient(135deg, var(--azul-oscuro), #3a6b7a);
+            color: white;
+            padding: 25px 30px;
+            border-radius: 20px;
+            text-align: center;
+            min-width: 200px;
+            flex: 1;
+        }
+
+        .keyword-card h3 {
+            color: var(--amarillo-dorado);
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+
+        .keyword-card p {
+            color: white;
+            font-size: 0.95rem;
+        }
+
+        .content-box {
+            background: var(--blanco);
+            border-radius: 25px;
+            padding: 40px;
+            box-shadow: 0 15px 50px rgba(36, 75, 90, 0.15);
+            max-width: 900px;
+            width: 100%;
+        }
+
+        .formula-box {
+            background: linear-gradient(135deg, var(--azul-oscuro), #3a6b7a);
+            color: white;
+            padding: 25px 40px;
+            border-radius: 15px;
+            font-size: 1.5rem;
+            margin: 20px 0;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .example-box {
+            background: linear-gradient(135deg, rgba(247, 190, 0, 0.15), rgba(219, 96, 21, 0.1));
+            border: 2px solid var(--amarillo-dorado);
+            padding: 25px;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+
+        .example-box h4 {
+            color: var(--naranja-principal);
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+        }
+
+        .activity-container {
+            background: var(--blanco);
+            border-radius: 25px;
+            padding: 40px;
+            box-shadow: 0 15px 50px rgba(36, 75, 90, 0.15);
+            max-width: 800px;
+            width: 100%;
+        }
+
+        .question {
+            font-size: 1.3rem;
+            color: var(--azul-oscuro);
+            margin-bottom: 25px;
+            font-weight: 600;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border: 3px solid transparent;
+            padding: 18px 25px;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            font-family: inherit;
+        }
+
+        .option-btn:hover {
+            border-color: var(--naranja-principal);
+            transform: translateX(10px);
+        }
+
+        .option-btn.correct {
+            background: linear-gradient(135deg, #d4edda, #c3e6cb);
+            border-color: #28a745;
+        }
+
+        .option-btn.incorrect {
+            background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+            border-color: #dc3545;
+        }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 15px;
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .feedback.show {
+            display: block;
+        }
+
+        .feedback.correct {
+            background: linear-gradient(135deg, #d4edda, #c3e6cb);
+            border: 2px solid #28a745;
+        }
+
+        .feedback.incorrect {
+            background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+            border: 2px solid #dc3545;
+        }
+
+        .retry-btn {
+            background: linear-gradient(135deg, var(--naranja-principal), var(--amarillo-dorado));
+            color: white;
+            border: none;
+            padding: 15px 35px;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: transform 0.3s ease;
+            font-weight: 600;
+        }
+
+        .retry-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .visual-exploration {
+            background: linear-gradient(135deg, var(--azul-oscuro), #3a6b7a);
+            border-radius: 25px;
+            padding: 40px;
+            max-width: 950px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .visual-exploration h2 {
+            color: var(--amarillo-dorado);
+        }
+
+        .visual-exploration p {
+            color: white;
+        }
+
+        .fbd-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .fbd-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .fbd-card:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: var(--amarillo-dorado);
+            transform: translateY(-5px);
+        }
+
+        .fbd-card.active {
+            background: rgba(247, 190, 0, 0.3);
+            border-color: var(--amarillo-dorado);
+        }
+
+        .fbd-card .icon {
+            font-size: 50px;
+            margin-bottom: 10px;
+        }
+
+        .fbd-card h4 {
+            color: white;
+            margin-bottom: 5px;
+        }
+
+        .fbd-card p {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .fbd-info {
+            margin-top: 25px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 25px;
+            display: none;
+        }
+
+        .fbd-info.show {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .fbd-info p {
+            color: white;
+            text-align: center;
+        }
+
+        .game-container {
+            background: linear-gradient(135deg, var(--blanco), #f8f9fa);
+            border-radius: 25px;
+            padding: 40px;
+            box-shadow: 0 15px 50px rgba(36, 75, 90, 0.15);
+            max-width: 900px;
+            width: 100%;
+        }
+
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+            margin-top: 25px;
+        }
+
+        .game-column h4 {
+            color: var(--azul-oscuro);
+            margin-bottom: 15px;
+            text-align: center;
+            font-size: 1.2rem;
+        }
+
+        .game-item {
+            background: linear-gradient(135deg, var(--azul-oscuro), #3a6b7a);
+            color: white;
+            padding: 18px;
+            border-radius: 12px;
+            margin: 10px 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+
+        .game-item:hover {
+            transform: scale(1.03);
+        }
+
+        .game-item.selected {
+            background: linear-gradient(135deg, var(--naranja-principal), var(--amarillo-dorado));
+            box-shadow: 0 5px 15px rgba(219, 96, 21, 0.4);
+        }
+
+        .game-item.matched {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            pointer-events: none;
+        }
+
+        .game-item.wrong {
+            background: linear-gradient(135deg, #dc3545, #c82333);
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-10px);
+            }
+
+            75% {
+                transform: translateX(10px);
+            }
+        }
+
+        .game-score {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 1.3rem;
+            color: var(--azul-oscuro);
+        }
+
+        .reflection-container {
+            background: linear-gradient(135deg, rgba(247, 190, 0, 0.1), rgba(219, 96, 21, 0.05));
+            border-radius: 25px;
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+            border: 2px solid var(--amarillo-dorado);
+        }
+
+        .reflection-question {
+            background: var(--blanco);
+            padding: 25px;
+            border-radius: 15px;
+            margin: 15px 0;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .reflection-question .icon {
+            font-size: 35px;
+            margin-bottom: 10px;
+        }
+
+        .reflection-question p {
+            color: var(--azul-oscuro);
+            font-weight: 600;
+            text-align: left;
+        }
+
+        .celebration {
+            text-align: center;
+        }
+
+        .trophy-icon {
+            font-size: 120px;
+            margin-bottom: 20px;
+            animation: bounce 1s infinite;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(135deg, var(--amarillo-dorado), var(--naranja-principal));
+            padding: 20px 40px;
+            border-radius: 50px;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-top: 25px;
+            box-shadow: 0 10px 30px rgba(219, 96, 21, 0.4);
+        }
+
+        .cover-slide {
+            background: linear-gradient(135deg, var(--azul-oscuro) 0%, #3a6b7a 50%, var(--azul-oscuro) 100%);
+            color: white;
+        }
+
+        .cover-slide h1 {
+            color: white;
+            font-size: 3rem;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .cover-slide .subtitle {
+            color: var(--amarillo-dorado);
+            font-size: 1.8rem;
+            margin: 15px 0;
+            font-weight: 600;
+        }
+
+        .cover-slide .lesson-info {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px 40px;
+            border-radius: 15px;
+            margin: 25px 0;
+            backdrop-filter: blur(10px);
+        }
+
+        .cover-slide .lesson-info p {
+            color: white;
+            margin: 8px 0;
+        }
+
+        .cover-slide .motivational {
+            background: linear-gradient(135deg, var(--naranja-principal), var(--amarillo-dorado));
+            padding: 20px 45px;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-top: 30px;
+            display: inline-block;
+            box-shadow: 0 10px 30px rgba(219, 96, 21, 0.4);
+        }
+
+        .quote-text {
+            font-style: italic;
+            font-size: 1rem;
+            margin-top: 20px;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .cover-layout {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 60px;
+            width: 100%;
+            max-width: 1100px;
+        }
+
+        .cover-diagram {
+            flex-shrink: 0;
+        }
+
+        .cover-content {
+            text-align: center;
+        }
+
+        @media (max-width: 900px) {
+            .cover-layout {
+                flex-direction: column;
+                gap: 30px;
+            }
+        }
+
+        /* Diagrama de Cuerpo Libre */
+        .fbd-diagram {
+            position: relative;
+            width: 280px;
+            height: 200px;
+            margin: 20px auto;
+        }
+
+        .fbd-box {
+            width: 80px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--naranja-principal), var(--amarillo-dorado));
+            position: absolute;
+            top: 70px;
+            left: 100px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .arrow-up {
+            position: absolute;
+            width: 6px;
+            height: 50px;
+            background: #28a745;
+            left: 137px;
+            top: 20px;
+            border-radius: 3px;
+        }
+
+        .arrow-up::before {
+            content: '▲';
+            position: absolute;
+            top: -18px;
+            left: -7px;
+            font-size: 20px;
+            color: #28a745;
+        }
+
+        .arrow-up::after {
+            content: 'N';
+            position: absolute;
+            top: -5px;
+            left: 15px;
+            font-size: 14px;
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        .arrow-down {
+            position: absolute;
+            width: 6px;
+            height: 50px;
+            background: #dc3545;
+            left: 137px;
+            top: 130px;
+            border-radius: 3px;
+        }
+
+        .arrow-down::before {
+            content: '▼';
+            position: absolute;
+            bottom: -18px;
+            left: -7px;
+            font-size: 20px;
+            color: #dc3545;
+        }
+
+        .arrow-down::after {
+            content: 'W';
+            position: absolute;
+            bottom: -5px;
+            left: 15px;
+            font-size: 14px;
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        .arrow-right {
+            position: absolute;
+            width: 50px;
+            height: 6px;
+            background: #007bff;
+            left: 180px;
+            top: 97px;
+            border-radius: 3px;
+        }
+
+        .arrow-right::before {
+            content: '▶';
+            position: absolute;
+            right: -15px;
+            top: -8px;
+            font-size: 20px;
+            color: #007bff;
+        }
+
+        .arrow-right::after {
+            content: 'F';
+            position: absolute;
+            right: -5px;
+            top: -20px;
+            font-size: 14px;
+            color: #007bff;
+            font-weight: bold;
+        }
+
+        .arrow-left {
+            position: absolute;
+            width: 40px;
+            height: 6px;
+            background: #ff6b35;
+            left: 60px;
+            top: 97px;
+            border-radius: 3px;
+        }
+
+        .arrow-left::before {
+            content: '◀';
+            position: absolute;
+            left: -15px;
+            top: -8px;
+            font-size: 20px;
+            color: #ff6b35;
+        }
+
+        .arrow-left::after {
+            content: 'f';
+            position: absolute;
+            left: 5px;
+            top: -20px;
+            font-size: 14px;
+            color: #ff6b35;
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            .slide {
+                padding: 30px 80px;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            h2 {
+                font-size: 1.5rem;
+            }
+
+            .nav-arrow {
+                width: 55px;
+                height: 55px;
+                font-size: 24px;
+            }
+
+            .fbd-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .game-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="slide-container">
+        <!-- Diapositiva 1: Portada -->
+        <div class="slide active cover-slide" id="slide1">
+            <div class="cover-layout">
+                <div class="cover-diagram">
+                    <div class="fbd-diagram">
+                        <div class="arrow-up"></div>
+                        <div class="fbd-box">m</div>
+                        <div class="arrow-down"></div>
+                        <div class="arrow-right"></div>
+                        <div class="arrow-left"></div>
+                    </div>
+                </div>
+                <div class="cover-content">
+                    <h1>Diagrama de Cuerpo Libre</h1>
+                    <div class="subtitle">Física</div>
+                    <div class="lesson-info">
+                        <p>📚 <strong>Lección 10</strong></p>
+                        <p>🎓 4to. Bachillerato</p>
+                        <p>🏫 Colegio Escolaris</p>
+                    </div>
+                    <div class="motivational">🔬 ¡Visualiza las fuerzas en acción! 🔬</div>
+                    <p class="quote-text">"Toda la ciencia es o física o coleccionar estampillas." - Ernest Rutherford
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Diapositiva 2: Objetivos -->
+        <div class="slide" id="slide2">
+            <div class="icon-large">🎯</div>
+            <h2>Objetivos de Aprendizaje</h2>
+            <ul class="objective-list">
+                <li>📐 <strong>Identificar</strong> todas las fuerzas que actúan sobre un objeto en diferentes
+                    situaciones.</li>
+                <li>🧮 <strong>Dibujar</strong> diagramas de cuerpo libre correctamente con vectores de fuerza.</li>
+                <li>🔍 <strong>Analizar</strong> la dirección y sentido de cada fuerza en un sistema físico.</li>
+            </ul>
+        </div>
+
+        <!-- Diapositiva 3: Conocimientos Previos -->
+        <div class="slide" id="slide3">
+            <div class="icon-large">🧠</div>
+            <h2>Activación de Conocimientos Previos</h2>
+            <div class="card-grid">
+                <div class="card">
+                    <div class="icon-medium">📊</div>
+                    <h3>¿Qué es un vector?</h3>
+                    <p>¿Recuerdas qué características tiene un vector?</p>
+                </div>
+                <div class="card">
+                    <div class="icon-medium">🎯</div>
+                    <h3>¿Qué fuerzas conoces?</h3>
+                    <p>¿Cuáles fuerzas actúan sobre un objeto en una mesa?</p>
+                </div>
+                <div class="card">
+                    <div class="icon-medium">📐</div>
+                    <h3>¿Qué es un plano inclinado?</h3>
+                    <p>¿Cómo cambian las fuerzas en una superficie inclinada?</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Diapositiva 4: Palabras Clave -->
+        <div class="slide" id="slide4">
+            <div class="icon-large">🔑</div>
+            <h2>Palabras Clave</h2>
+            <div class="keyword-container">
+                <div class="keyword-card">
+                    <h3>⬆️ Fuerza Normal (N)</h3>
+                    <p>Perpendicular a la superficie de contacto, apunta alejándose de ella.</p>
+                </div>
+                <div class="keyword-card">
+                    <h3>⬇️ Peso (W)</h3>
+                    <p>Siempre apunta hacia el centro de la Tierra (verticalmente hacia abajo).</p>
+                </div>
+                <div class="keyword-card">
+                    <h3>↔️ Fricción (f)</h3>
+                    <p>Paralela a la superficie, opuesta al movimiento o tendencia de movimiento.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Diapositiva 5: Más Palabras Clave -->
+        <div class="slide" id="slide5">
+            <div class="icon-large">🔑</div>
+            <h2>Palabras Clave</h2>
+            <div class="keyword-container">
+                <div class="keyword-card">
+                    <h3>🔗 Tensión (T)</h3>
+                    <p>A lo largo de la cuerda, alejándose del objeto hacia el punto de anclaje.</p>
+                </div>
+                <div class="keyword-card">
+                    <h3>➡️ Fuerza Aplicada (F)</h3>
+                    <p>En la dirección en que se empuja o jala el objeto.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Diapositiva 6: ¿Qué es un DCL? -->
+        <div class="slide" id="slide6">
+            <h2>¿Qué es un Diagrama de Cuerpo Libre?</h2>
+            <div class="content-box">
+                <p style="text-align: left; margin-bottom: 20px;">
+                    Un <strong>Diagrama de Cuerpo Libre (DCL)</strong> es una representación gráfica simplificada
+                    que muestra todas las fuerzas que actúan sobre un objeto aislado.
+                </p>
+                <div class="formula-box">
+                    DCL = Objeto aislado + Todas las fuerzas como vectores
+                </div>
+                <div class="example-box">
+                    <h4>📌 Características:</h4>
+                    <p style="text-align: left;">
+                        • Se representa el objeto como un punto o figura simple<br>
+                        • Cada fuerza es un vector (flecha) con magnitud y dirección<br>
+                        • Las flechas parten del centro del objeto<br>
+                        • Se etiqueta cada fuerza con su símbolo
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Diapositiva 7: Pasos para Dibujar -->
+        <div class="slide" id="slide7">
+            <h2>Pasos para Dibujar un DCL</h2>
+            <div class="content-box">
+                <div class="example-box">
+                    <h4>1️⃣ Identificar el objeto de interés</h4>
+                    <p style="text-align: left;">Selecciona el objeto que analizarás y aíslalo mentalmente.</p>
+                </div>
+                <div class="example-box">
+                    <h4>2️⃣ Dibujar el objeto como punto o figura</h4>
+                    <p style="text-align: left;">Representa el objeto de forma simplificada.</p>
+                </div>
+                <div class="example-box">
+                    <h4>3️⃣ Identificar TODAS las fuerzas</h4>
+                    <p style="text-align: left;">Peso, normal, fricción, tensión, fuerzas aplicadas, etc.</p>
+                </div>
+                <div class="example-box">
+                    <h4>4️⃣ Dibujar cada fuerza como vector</h4>
+                    <p style="text-align: left;">Con la dirección y sentido correctos, partiendo del objeto.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Diapositiva 8: Ejemplo Superficie Horizontal -->
+        <div class="slide" id="slide8">
+            <h2>Ejemplo: Objeto en Superficie Horizontal</h2>
+            <div class="content-box">
+                <p>Una caja de 10 kg reposa sobre una mesa.</p>
+                <div class="fbd-diagram" style="margin: 30px auto;">
+                    <div class="arrow-up"></div>
+                    <div class="fbd-box">m</div>
+                    <div class="arrow-down"></div>
+                </div>
+                <div class="example-box">
+                    <h4>🔍 Análisis de Fuerzas:</h4>
+                    <p style="text-align: left;">
+                        <strong>⬆️ Normal (N):</strong> Perpendicular hacia arriba desde la superficie<br>
+                        <strong>⬇️ Peso (W):</strong> Hacia abajo, W = mg = 10 × 9.8 = 98 N<br><br>
+                        En equilibrio: N = W (las fuerzas se balancean)
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Diapositiva 9: Ejemplo con Fricción -->
+        <div class="slide" id="slide9">
+            <h2>Ejemplo: Objeto siendo Empujado</h2>
+            <div class="content-box">
+                <p>Una caja es empujada hacia la derecha sobre el piso.</p>
+                <div class="fbd-diagram" style="margin: 30px auto;">
+                    <div class="arrow-up"></div>
+                    <div class="fbd-box">m</div>
+                    <div class="arrow-down"></div>
+                    <div class="arrow-right"></div>
+                    <div class="arrow-left"></div>
+                </div>
+                <div class="example-box">
+                    <h4>🔍 Análisis de Fuerzas:</h4>
+                    <p style="text-align: left;">
+                        <strong>⬆️ Normal (N):</strong> Perpendicular hacia arriba<br>
+                        <strong>⬇️ Peso (W):</strong> Hacia abajo<br>
+                        <strong>➡️ Fuerza aplicada (F):</strong> En dirección del empuje<br>
+                        <strong>◀️ Fricción (f):</strong> Opuesta al movimiento
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Diapositiva 10: Plano Inclinado -->
+        <div class="slide" id="slide10">
+            <h2>DCL en Plano Inclinado</h2>
+            <div class="content-box">
+                <p style="margin-bottom: 20px;">En un plano inclinado, las fuerzas se descomponen respecto al plano.</p>
+                <div class="formula-box">
+                    W<sub>∥</sub> = mg·sen(θ) &nbsp;&nbsp;|&nbsp;&nbsp; W<sub>⊥</sub> = mg·cos(θ)
+                </div>
+                <div class="example-box">
+                    <h4>📐 Direcciones en Plano Inclinado:</h4>
+                    <p style="text-align: left;">
+                        <strong>N (Normal):</strong> Perpendicular al plano, alejándose de la superficie<br>
+                        <strong>W (Peso):</strong> Siempre vertical hacia abajo (se descompone)<br>
+                        <strong>f (Fricción):</strong> Paralela al plano, opuesta al deslizamiento<br>
+                        <strong>W∥:</strong> Componente del peso paralela al plano (hacia abajo del plano)<br>
+                        <strong>W⊥:</strong> Componente perpendicular (equilibrada por N)
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Diapositiva 11: Exploración Visual -->
+        <div class="slide" id="slide11">
+            <div class="visual-exploration">
+                <h2>🔍 Exploración Visual</h2>
+                <p>Haz clic en cada situación para explorar las fuerzas involucradas</p>
+                <div class="fbd-grid">
+                    <div class="fbd-card" onclick="showFBDInfo(1)">
+                        <div class="icon">📦</div>
+                        <h4>Caja en reposo</h4>
+                        <p>Sobre superficie horizontal</p>
+                    </div>
+                    <div class="fbd-card" onclick="showFBDInfo(2)">
+                        <div class="icon">🎿</div>
+                        <h4>Objeto en rampa</h4>
+                        <p>Plano inclinado sin fricción</p>
+                    </div>
+                    <div class="fbd-card" onclick="showFBDInfo(3)">
+                        <div class="icon">🪢</div>
+                        <h4>Objeto colgando</h4>
+                        <p>Suspendido por una cuerda</p>
+                    </div>
+                    <div class="fbd-card" onclick="showFBDInfo(4)">
+                        <div class="icon">🚀</div>
+                        <h4>Proyectil en vuelo</h4>
+                        <p>Sin resistencia del aire</p>
+                    </div>
+                </div>
+                <div class="fbd-info" id="fbd-info">
+                    <p id="fbd-text"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Diapositiva 12: Actividad de Comprensión -->
+        <div class="slide" id="slide12">
+            <h2>✍️ Actividad de Comprensión</h2>
+            <div class="activity-container">
+                <div class="question">
+                    Una persona empuja una caja hacia la derecha sobre el piso. ¿Cuál es la dirección de la fuerza de
+                    fricción?
+                </div>
+                <div class="options" id="q1-options">
+                    <button class="option-btn" onclick="checkAnswer(1, 'a', false)">a) Hacia la derecha</button>
+                    <button class="option-btn" onclick="checkAnswer(1, 'b', true)">b) Hacia la izquierda</button>
+                    <button class="option-btn" onclick="checkAnswer(1, 'c', false)">c) Hacia arriba</button>
+                    <button class="option-btn" onclick="checkAnswer(1, 'd', false)">d) Hacia abajo</button>
+                </div>
+                <div class="feedback" id="feedback1"></div>
+            </div>
+        </div>
+
+        <!-- Diapositiva 13: Segunda Pregunta -->
+        <div class="slide" id="slide13">
+            <h2>✍️ Actividad de Comprensión</h2>
+            <div class="activity-container">
+                <div class="question">
+                    Un libro está en reposo sobre una mesa. ¿Cuántas fuerzas actúan sobre el libro?
+                </div>
+                <div class="options" id="q2-options">
+                    <button class="option-btn" onclick="checkAnswer(2, 'a', false)">a) Una (el peso)</button>
+                    <button class="option-btn" onclick="checkAnswer(2, 'b', true)">b) Dos (peso y normal)</button>
+                    <button class="option-btn" onclick="checkAnswer(2, 'c', false)">c) Tres (peso, normal y
+                        fricción)</button>
+                    <button class="option-btn" onclick="checkAnswer(2, 'd', false)">d) Ninguna</button>
+                </div>
+                <div class="feedback" id="feedback2"></div>
+            </div>
+        </div>
+
+        <!-- Diapositiva 14: Juego Educativo -->
+        <div class="slide" id="slide14">
+            <h2>🎮 Juego: Relaciona la Fuerza</h2>
+            <div class="game-container">
+                <p style="margin-bottom: 20px;">Relaciona cada fuerza con su dirección correcta</p>
+                <div class="game-grid">
+                    <div class="game-column">
+                        <h4>Fuerza</h4>
+                        <div class="game-item" data-pair="1" onclick="selectGame(this, 'force')">Peso (W)</div>
+                        <div class="game-item" data-pair="2" onclick="selectGame(this, 'force')">Normal (N)</div>
+                        <div class="game-item" data-pair="3" onclick="selectGame(this, 'force')">Tensión (T)</div>
+                        <div class="game-item" data-pair="4" onclick="selectGame(this, 'force')">Fricción (f)</div>
+                    </div>
+                    <div class="game-column">
+                        <h4>Dirección</h4>
+                        <div class="game-item" data-pair="3" onclick="selectGame(this, 'dir')">Hacia el anclaje</div>
+                        <div class="game-item" data-pair="1" onclick="selectGame(this, 'dir')">Vertical abajo</div>
+                        <div class="game-item" data-pair="4" onclick="selectGame(this, 'dir')">Opuesta al movimiento
+                        </div>
+                        <div class="game-item" data-pair="2" onclick="selectGame(this, 'dir')">Perpendicular a
+                            superficie</div>
+                    </div>
+                </div>
+                <div class="game-score" id="game-score">Pares correctos: 0 / 4</div>
+                <button class="retry-btn" onclick="resetGame()" style="display: block; margin: 20px auto;">🔄 Reiniciar
+                    Juego</button>
+            </div>
+        </div>
+
+        <!-- Diapositiva 15: Aplicación Práctica -->
+        <div class="slide" id="slide15">
+            <h2>🌍 Aplicación Práctica</h2>
+            <div class="activity-container">
+                <div class="question">
+                    🏀 Situación: Lanzas una pelota desde el suelo con un ángulo de 45°.
+                    Mientras la pelota está en el aire (sin considerar el aire), ¿qué fuerzas actúan sobre ella?
+                </div>
+                <div class="options" id="q3-options">
+                    <button class="option-btn" onclick="checkAnswer(3, 'a', false)">a) La fuerza del lanzamiento y el
+                        peso</button>
+                    <button class="option-btn" onclick="checkAnswer(3, 'b', true)">b) Solo el peso</button>
+                    <button class="option-btn" onclick="checkAnswer(3, 'c', false)">c) El peso y la normal</button>
+                    <button class="option-btn" onclick="checkAnswer(3, 'd', false)">d) Ninguna fuerza</button>
+                </div>
+                <div class="feedback" id="feedback3"></div>
+            </div>
+        </div>
+
+        <!-- Diapositiva 16: Repaso Final -->
+        <div class="slide" id="slide16">
+            <h2>📝 Repaso Final</h2>
+            <div class="activity-container">
+                <div class="question">
+                    ¿Cuál es la dirección de la fuerza normal en un plano inclinado?
+                </div>
+                <div class="options" id="q4-options">
+                    <button class="option-btn" onclick="checkAnswer(4, 'a', false)">a) Vertical hacia arriba</button>
+                    <button class="option-btn" onclick="checkAnswer(4, 'b', true)">b) Perpendicular al plano
+                        inclinado</button>
+                    <button class="option-btn" onclick="checkAnswer(4, 'c', false)">c) Paralela al plano
+                        inclinado</button>
+                    <button class="option-btn" onclick="checkAnswer(4, 'd', false)">d) En dirección del
+                        movimiento</button>
+                </div>
+                <div class="feedback" id="feedback4"></div>
+            </div>
+        </div>
+
+        <!-- Diapositiva 17: Repaso Final 2 -->
+        <div class="slide" id="slide17">
+            <h2>📝 Repaso Final</h2>
+            <div class="activity-container">
+                <div class="question">
+                    Un objeto cuelga inmóvil de una cuerda. ¿Qué relación hay entre la tensión y el peso?
+                </div>
+                <div class="options" id="q5-options">
+                    <button class="option-btn" onclick="checkAnswer(5, 'a', true)">a) La tensión es igual al peso (T =
+                        W)</button>
+                    <button class="option-btn" onclick="checkAnswer(5, 'b', false)">b) La tensión es mayor que el
+                        peso</button>
+                    <button class="option-btn" onclick="checkAnswer(5, 'c', false)">c) La tensión es menor que el
+                        peso</button>
+                    <button class="option-btn" onclick="checkAnswer(5, 'd', false)">d) No hay relación entre
+                        ellas</button>
+                </div>
+                <div class="feedback" id="feedback5"></div>
+            </div>
+        </div>
+
+        <!-- Diapositiva 18: Metacognición -->
+        <div class="slide" id="slide18">
+            <div class="icon-large">🤔</div>
+            <h2>Metacognición</h2>
+            <div class="reflection-container">
+                <div class="reflection-question">
+                    <div class="icon">💡</div>
+                    <p>¿Qué aprendí hoy sobre los diagramas de cuerpo libre?</p>
+                </div>
+                <div class="reflection-question">
+                    <div class="icon">✨</div>
+                    <p>¿Qué parte fue más fácil: identificar las fuerzas o determinar sus direcciones?</p>
+                </div>
+                <div class="reflection-question">
+                    <div class="icon">🌟</div>
+                    <p>¿En qué situaciones de la vida real puedo aplicar los DCL?</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Diapositiva 19: Cierre -->
+        <div class="slide" id="slide19">
+            <div class="celebration">
+                <div class="trophy-icon">🏆</div>
+                <h1 style="color: var(--azul-oscuro);">¡Excelente Trabajo!</h1>
+                <p>Has completado la lección sobre<br><strong>Diagrama de Cuerpo Libre</strong></p>
+                <div class="badge">⭐ Físico en Formación ⭐</div>
+                <p style="margin-top: 30px; font-size: 1.1rem; color: var(--azul-oscuro);">
+                    Ahora puedes visualizar y analizar las fuerzas<br>que actúan sobre cualquier objeto.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navegación -->
+    <button class="nav-arrow left" onclick="changeSlide(-1)">◀</button>
+    <button class="nav-arrow right" onclick="changeSlide(1)">▶</button>
+    <div class="progress-bar" id="progress"></div>
+    <div class="slide-counter" id="counter">1 / 19</div>
+
+    <script>
+        let currentSlide = 1;
+        const totalSlides = 19;
+        let selectedForce = null;
+        let matchedPairs = 0;
+
+        function changeSlide(direction) {
+            const newSlide = currentSlide + direction;
+            if (newSlide >= 1 && newSlide <= totalSlides) {
+                document.getElementById('slide' + currentSlide).classList.remove('active');
+                currentSlide = newSlide;
+                document.getElementById('slide' + currentSlide).classList.add('active');
+                updateUI();
+            }
+        }
+
+        function updateUI() {
+            document.getElementById('counter').textContent = currentSlide + ' / ' + totalSlides;
+            document.getElementById('progress').style.width = (currentSlide / totalSlides * 100) + '%';
+            document.querySelector('.nav-arrow.left').disabled = currentSlide === 1;
+            document.querySelector('.nav-arrow.right').disabled = currentSlide === totalSlides;
+        }
+
+        function showFBDInfo(id) {
+            const texts = {
+                1: "📦 <strong>Caja en reposo:</strong> Solo actúan 2 fuerzas: el Peso (W) hacia abajo y la Normal (N) hacia arriba. Están en equilibrio: N = W.",
+                2: "🎿 <strong>Objeto en rampa:</strong> El peso se descompone en W∥ (paralelo al plano) y W⊥ (perpendicular). La normal es igual a W⊥. El objeto tiende a deslizarse por W∥.",
+                3: "🪢 <strong>Objeto colgando:</strong> Solo actúan la Tensión (T) hacia arriba y el Peso (W) hacia abajo. En equilibrio: T = W.",
+                4: "🚀 <strong>Proyectil en vuelo:</strong> Sin resistencia del aire, solo actúa el Peso (W) hacia abajo. Esta es la única fuerza durante todo el vuelo."
+            };
+            document.getElementById('fbd-text').innerHTML = texts[id];
+            document.getElementById('fbd-info').classList.add('show');
+            document.querySelectorAll('.fbd-card').forEach(c => c.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+        }
+
+        function checkAnswer(q, answer, isCorrect) {
+            const feedback = document.getElementById('feedback' + q);
+            const options = document.querySelectorAll('#q' + q + '-options .option-btn');
+
+            options.forEach(btn => {
+                btn.disabled = true;
+                btn.classList.remove('correct', 'incorrect');
+            });
+
+            const messages = {
+                1: {
+                    correct: "¡Correcto! 🎉 La fricción siempre se opone al movimiento. Si la caja se mueve a la derecha, la fricción actúa hacia la izquierda.",
+                    incorrect: "No exactamente. 🤔 Recuerda: la fricción siempre se opone al movimiento. Si empujas hacia la derecha, la fricción actúa hacia la izquierda. ¡Inténtalo de nuevo!"
+                },
+                2: {
+                    correct: "¡Excelente! 🎉 Un libro en reposo sobre una mesa tiene dos fuerzas: el peso hacia abajo y la normal de la mesa hacia arriba.",
+                    incorrect: "Piénsalo de nuevo. 🤔 Un objeto en reposo sobre una superficie siempre tiene el peso (gravedad) y la normal (reacción de la superficie). ¡Inténtalo otra vez!"
+                },
+                3: {
+                    correct: "¡Perfecto! 🎉 Una vez que la pelota deja la mano, solo el peso actúa sobre ella. La fuerza del lanzamiento no sigue actuando durante el vuelo.",
+                    incorrect: "Recuerda: 🤔 Una vez que un objeto está en el aire (sin contacto), solo actúa la gravedad. La fuerza del lanzamiento solo existe durante el contacto. ¡Prueba otra vez!"
+                },
+                4: {
+                    correct: "¡Correcto! 🎉 La normal siempre es perpendicular a la superficie de contacto, incluso si el plano está inclinado.",
+                    incorrect: "No es así. 🤔 La normal siempre es perpendicular a la superficie, no vertical. En un plano inclinado, la normal también está inclinada. ¡Intenta de nuevo!"
+                },
+                5: {
+                    correct: "¡Excelente! 🎉 En equilibrio, la tensión iguala al peso para que el objeto permanezca inmóvil.",
+                    incorrect: "Piénsalo mejor. 🤔 Si el objeto está inmóvil (en equilibrio), las fuerzas deben estar balanceadas. La tensión hacia arriba equilibra el peso hacia abajo. ¡Inténtalo!"
+                }
+            };
+
+            if (isCorrect) {
+                event.target.classList.add('correct');
+                feedback.className = 'feedback show correct';
+                feedback.innerHTML = messages[q].correct;
+            } else {
+                event.target.classList.add('incorrect');
+                feedback.className = 'feedback show incorrect';
+                feedback.innerHTML = messages[q].incorrect + '<br><button class="retry-btn" onclick="resetQuestion(' + q + ')">🔄 Intentar de Nuevo</button>';
+            }
+        }
+
+        function resetQuestion(q) {
+            const feedback = document.getElementById('feedback' + q);
+            const options = document.querySelectorAll('#q' + q + '-options .option-btn');
+
+            feedback.className = 'feedback';
+            options.forEach(btn => {
+                btn.disabled = false;
+                btn.classList.remove('correct', 'incorrect');
+            });
+        }
+
+        function selectGame(element, type) {
+            if (element.classList.contains('matched')) return;
+
+            if (type === 'force') {
+                document.querySelectorAll('.game-column:first-child .game-item').forEach(i => i.classList.remove('selected'));
+                element.classList.add('selected');
+                selectedForce = element;
+            } else if (selectedForce) {
+                const forcePair = selectedForce.getAttribute('data-pair');
+                const dirPair = element.getAttribute('data-pair');
+
+                if (forcePair === dirPair) {
+                    selectedForce.classList.remove('selected');
+                    selectedForce.classList.add('matched');
+                    element.classList.add('matched');
+                    matchedPairs++;
+                    document.getElementById('game-score').textContent = 'Pares correctos: ' + matchedPairs + ' / 4';
+
+                    if (matchedPairs === 4) {
+                        document.getElementById('game-score').innerHTML = '🎉 ¡Felicitaciones! ¡Completaste el juego! 🎉';
+                    }
+                } else {
+                    element.classList.add('wrong');
+                    selectedForce.classList.add('wrong');
+                    setTimeout(() => {
+                        element.classList.remove('wrong');
+                        selectedForce.classList.remove('wrong', 'selected');
+                        selectedForce = null;
+                    }, 500);
+                }
+                selectedForce = null;
+            }
+        }
+
+        function resetGame() {
+            matchedPairs = 0;
+            selectedForce = null;
+            document.querySelectorAll('.game-item').forEach(item => {
+                item.classList.remove('selected', 'matched', 'wrong');
+            });
+            document.getElementById('game-score').textContent = 'Pares correctos: 0 / 4';
+        }
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'ArrowRight') changeSlide(1);
+            if (e.key === 'ArrowLeft') changeSlide(-1);
+        });
+
+        updateUI();
+    </script>
+</body>
+
+</html>
